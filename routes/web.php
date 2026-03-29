@@ -1,36 +1,50 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmployeeController;
 
 /*
 |--------------------------------------------------------------------------
 | WEB ROUTES
 |--------------------------------------------------------------------------
 */
-use App\Http\Controllers\EmployeeController;
-
-use App\Http\Controllers\DashboardController;
-
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\PerformanceController;
+use App\Http\Controllers\PerformancePeriodController;
+use App\Http\Controllers\ManagerAssessmentController;
+use App\Http\Controllers\SummaryController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PerformanceCriteriaController;
+use App\Http\Controllers\KpiController;
+use App\Http\Controllers\AssessmentMonitoringController;
 
+Route::get('/criteria/export/pdf',
+    [PerformanceCriteriaController::class, 'exportPdf']
+)->name('criteria.export.pdf');
+#monitoring
+Route::get('/assessment-monitoring', 
+    [AssessmentMonitoringController::class, 'index']
+)->name('assessment.monitoring');
 
-Route::get('/upload', function () { return view('upload'); });
+Route::get('/kpi', [KpiController::class, 'index'])->name('kpi.index');
+Route::post('/kpi/import', [KpiController::class, 'import'])->name('kpi.import');
+Route::get('/kpi/{id}', [KpiController::class, 'show'])->name('kpi.show');
+#creteria
+Route::resource('criteria', PerformanceCriteriaController::class)
+    ->parameters([
+        'criteria' => 'criteria'
+    ]);
+Route::get('/upload', function () {return view('upload');});
 Route::post('/import-csv', [ImportController::class, 'import']);
-
-
-
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
     ->name('dashboard');
 
-
-Route::get('/import', function(){
+Route::get('/import', function () {
     return view('import');
 });
-
-
 
 Route::post('/import-csv', [EmployeeController::class, 'import'])->name('import.csv');
 
@@ -47,6 +61,24 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+Route::prefix('admin/performance')->name('admin.performance.')->group(function () {
+    Route::resource('periods', PerformancePeriodController::class);
+});
+
+Route::get('/performance/input/{periodId}/{nik}', [PerformanceController::class, 'form'])->name('performance.input');
+Route::post('/performance/input/save', [PerformanceController::class, 'save']);
+
+Route::get('/performance/{period}/employees', [PerformanceController::class, 'employeesByPeriod'])->name('performance.employees');
+
+Route::get('/performance/periods', [PerformancePeriodController::class, 'index'])->name('performance.periods');
+
+Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+
+Route::get('/settings/manager-assessment', [ManagerAssessmentController::class, 'index'])->name('settings.manager-assessment');
+
+Route::post('/settings/manager-assessment', [ManagerAssessmentController::class, 'store'])->name('settings.manager-assessment.store');
+
+Route::get('/summary/{id}', [SummaryController::class, 'index'])->name('summary');
 
 // ROUTE LOGIN BAWAAN BREEZE
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
