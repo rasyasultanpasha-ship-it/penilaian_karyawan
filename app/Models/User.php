@@ -31,7 +31,13 @@ public function roles(){
      * @var list<string>
      */
     protected $fillable = [
+        'nik',
         'name',
+        'status',
+        'dept',
+        'dept_code',
+        'jabatan',
+        'pendidikan',
         'email',
         'password',
     ];
